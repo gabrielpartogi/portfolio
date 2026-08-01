@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+
+<BaseLayout title="Projects">
+  <section class="py-8">
+    <h1 class="text-3xl font-bold text-[var(--color-text)] mb-3">Projects</h1>
+    <p class="text-[var(--color-text-muted)] mb-10 max-w-2xl">
+      Automations, tools, and integrations I've built — each one solving a real problem.
+      Click into any project to see the full case study.
+    </p>
+    <div class="grid md:grid-cols-2 gap-4">
+      {projects.map((project) => (
+        <ProjectCard
+          title={project.data.title}
+          summary={project.data.summary}
+          tags={project.data.tags}
+          slug={project.id}
+          status={project.data.status}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title="About">
+  <section class="py-8 max-w-3xl">
+    <h1 class="text-3xl font-bold text-[var(--color-text)] mb-6">About</h1>
+
+    <div class="space-y-6 text-[var(--color-text-muted)] leading-relaxed">
+      <p>
+        I'm Gabriel — I build automations, internal tools, and integrations that remove friction from operational workflows.
+      </p>
+
+      <p>
+        My sweet spot is connecting systems that don't natively talk to each other: Google Sheets, Slack, BigQuery, 
+        internal APIs — turning manual multi-step processes into one-click (or zero-click) solutions.
+      </p>
+
+      <h2 class="text-xl font-semibold text-[var(--color-text)] pt-4">How I Work With AI</h2>
+      <p>
+        I use AI as a development multiplier. Here's what that means in practice:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong class="text-[var(--color-text)]">I define the problem</strong> — identifying what needs to be automated and why</li>
+        <li><strong class="text-[var(--color-text)]">I design the architecture</strong> — data flow, integration points, error handling strategy</li>
+        <li><strong class="text-[var(--color-text)]">AI accelerates implementation</strong> — code generation, syntax, boilerplate</li>
+        <li><strong class="text-[var(--color-text)]">I handle judgment calls</strong> — edge cases, permissions, what to log, what can fail silently</li>
+        <li><strong class="text-[var(--color-text)]">I iterate and maintain</strong> — real-world feedback, changing requirements, production issues</li>
+      </ul>
+
+      <h2 class="text-xl font-semibold text-[var(--color-text)] pt-4">My Development Process</h2>
+      <p>
+        I follow a structured workflow for every project:
+      </p>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><strong class="text-[var(--color-text)]">Research</strong> — scope the problem, identify services and constraints</li>
+        <li><strong class="text-[var(--color-text)]">Data Structures</strong> — define config, schemas, and data shapes first</li>
+        <li><strong class="text-[var(--color-text)]">Interfaces</strong> — write function stubs to map the architecture</li>
+        <li><strong class="text-[var(--color-text)]">Implementation</strong> — build incrementally, test at each step</li>
+      </ol>
+
+      <h2 class="text-xl font-semibold text-[var(--color-text)] pt-4">Tech Stack</h2>
+      <div class="flex flex-wrap gap-2 pt-2">
+        {['Google Apps Script', 'JavaScript', 'TypeScript', 'Python', 'React', 'Vite', 'Slack API', 'BigQuery', 'Google Sheets API', 'Node.js', 'Tailwind CSS'].map((tech) => (
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20">
+            {tech}
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

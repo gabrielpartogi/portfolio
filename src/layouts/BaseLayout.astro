@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} | ${SITE.title}`;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={SITE.description} />
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <!-- Navigation -->
+    <nav class="border-b border-[var(--color-border)] px-6 py-4">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
+        <a href={`${base}`} class="text-lg font-semibold text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors">
+          {SITE.name}
+        </a>
+        <div class="flex gap-6 text-sm">
+          <a href={`${base}projects/`} class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">Projects</a>
+          <a href={`${base}about/`} class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">About</a>
+          <a href={SITE.github} target="_blank" rel="noopener" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">GitHub</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="flex-1 px-6 py-12">
+      <div class="max-w-5xl mx-auto">
+        <slot />
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[var(--color-border)] px-6 py-6">
+      <div class="max-w-5xl mx-auto flex items-center justify-between text-sm text-[var(--color-text-muted)]">
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+        <span>Built with Astro + AI</span>
+      </div>
+    </footer>
+  </body>
+</html>

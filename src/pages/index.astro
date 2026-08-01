@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../data/site';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .slice(0, 4);
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="py-16">
+    <p class="text-sm text-[var(--color-accent)] mb-3 font-medium">Hi, I'm</p>
+    <h1 class="text-4xl md:text-5xl font-bold text-[var(--color-text)] mb-4">
+      {SITE.name}
+    </h1>
+    <p class="text-xl text-[var(--color-text-muted)] max-w-2xl leading-relaxed mb-2">
+      {SITE.title}
+    </p>
+    <p class="text-base text-[var(--color-text-muted)] max-w-2xl leading-relaxed mb-8">
+      I build automations, internal tools, and integrations that eliminate manual work.
+      I use AI as a force multiplier — but the problem-solving, architecture, and judgment are mine.
+    </p>
+    <div class="flex gap-4">
+      <a href={`${import.meta.env.BASE_URL}projects/`} class="px-5 py-2.5 bg-[var(--color-accent)] text-black font-medium rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm">
+        View Projects
+      </a>
+      <a href={SITE.github} target="_blank" rel="noopener" class="px-5 py-2.5 border border-[var(--color-border)] text-[var(--color-text)] rounded-lg hover:border-[var(--color-accent)]/40 transition-colors text-sm">
+        GitHub
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section class="py-12">
+    <h2 class="text-2xl font-semibold text-[var(--color-text)] mb-8">Featured Projects</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      {projects.map((project) => (
+        <ProjectCard
+          title={project.data.title}
+          summary={project.data.summary}
+          tags={project.data.tags}
+          slug={project.id}
+          status={project.data.status}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
