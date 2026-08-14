@@ -1,38 +1,91 @@
 ---
-title: "Sub-Account Onboarding Tracker"
-summary: "Web app + automation that tracks payment channel onboarding status from BigQuery and provides real-time visibility via a custom dashboard."
-date: "2024-10"
-tags: ["Google Apps Script", "BigQuery", "HTML/CSS/JS", "Slack API"]
+title: "Sub-Account Onboarding Dashboard"
+summary: "Real-time operational dashboard that queries BigQuery directly, surfaces onboarding bottlenecks across 6 countries, and provides escalation indicators — saving teams 3-5 hours daily in manual status checks."
+date: "2025-08"
+tags: ["Google Apps Script", "BigQuery", "HTML/CSS/JS", "SQL"]
 diagram: "diagrams/onboarding-arch.svg"
 status: "live"
 highlights:
-  problem: "Onboarding status for sub-accounts was scattered across multiple systems. PMs had no single view and relied on manual checks to know when channels went live."
-  aiRole: "AI helped with HTML/CSS layout, BigQuery query syntax, and structuring the Apps Script web app. System design and data modeling were my decisions."
-  outcome: "Single dashboard showing real-time onboarding status. Reduced status inquiry messages by ~70%."
+  problem: "Onboarding status for 500+ sub-accounts was scattered across BigQuery tables, admin dashboards, and Slack threads. Teams spent 3-5 hours/day on manual pipeline checks, and escalations happened only after merchants complained."
+  aiRole: "AI helped with HTML/CSS layout, BigQuery query syntax, and Apps Script web app boilerplate. System design, data modeling, SQL optimization, escalation logic, and the multi-CTE query architecture were mine."
+  outcome: "Single dashboard used daily by OIM, Sales, MO, Risk, and Compliance across 6 countries (ID, PH, MY, TH, SG, HK). Reduced pipeline status inquiries by ~90%, eliminated missed escalations, and provided first-ever visibility into channel activation and card feature states."
 ---
 
 ## Overview
 
-A custom web application built on Google Apps Script that polls BigQuery for payment channel onboarding data and presents it through an accessible dashboard. Includes Slack notifications for key status changes.
+A custom web application built on Google Apps Script that queries BigQuery directly on each page load (with 30-min caching), presenting real-time sub-account onboarding data through a filterable dashboard. Used by cross-functional teams to monitor KYC status, channel activation, card features, and escalation indicators.
+
+The system handles **500+ active accounts** across multiple enterprise master accounts, with configurable lookback periods, client-side filtering, and one-click CSV export.
 
 ## Key Features
 
-- **Real-time BigQuery polling** — scheduled sync pulls latest onboarding statuses
-- **Web dashboard** — filterable, searchable view of all sub-accounts and their channel states
-- **Slack alerts** — notifies relevant teams when channels go live or encounter issues
-- **Looker Studio integration** — SQL views designed for direct Looker Studio consumption
+- **Direct BigQuery queries** — no intermediate sheet dependency; real-time data with intelligent caching
+- **Multi-level filtering** — lookback period, master account, country, sales team, sales name, channel state, flag status, free-text search
+- **Onboarding flags** — automated classification (Completed, In Progress, Extended Onboarding, High Friction, Bottleneck, Failed, Awaiting Resubmission, Never Submitted)
+- **Escalation indicators** — SLA-based warnings (⚠️ approaching at 5+ days, 🔴 breached at 10+ days review pending)
+- **Blocker detection** — human-readable reason why an account is stuck, derived from status + timestamp analysis
+- **Channel activation visibility** — sourced from `commononboardings` table (QR, VA, ewallet, cards per business)
+- **Card feature details** — flow type, 3DS policy, premium features (MIT, installments, void), brands, MCC
+- **Ewallet credentials** — settlement days, auto-debit status, merchant IDs, tokenization per provider
+- **Summary cards** — pipeline funnel metrics that recalculate on filter (pass rate, avg days, resubmissions, activation rate)
+- **Flag grid** — clickable flag breakdown for quick drill-down
+- **Detail modal** — full account view with cards, channels, ewallet config, escalation links
+- **CSV export** — all visible data including card features and channel states
+- **Access control** — domain-gated with email whitelist override
 
 ## Technical Highlights
 
-- Designed SQL views optimized for both the web app and Looker Studio dashboards
-- Built idempotent poller that handles BigQuery pagination and rate limits
-- Created responsive web UI using vanilla HTML/CSS/JS served through Apps Script `doGet()`
+### Multi-CTE BigQuery Architecture
+The backend query joins 7+ BigQuery tables through a series of CTEs:
+- `active_masters` — filters to actively onboarding master accounts (excludes exploratory single-sub merchants)
+- `relationships` — master↔sub linkage from `xenplatformrelationships`
+- `kyc_status` — KYC request data with resubmission counts and fail reasons
+- `commononboardings` — per-business channel activation (QR, VA, ewallet) with approval status
+- `merchants_cards` — card configuration JSON parsing (flow, 3DS, features, brands)
+- `ewallet_credentials` — per-provider settlement config
+- `sales_attribution` — sales team and owner from attribution snapshot
+
+### Channel Migration Discovery
+Explored 29 admin dashboard services and multiple BQ tables before identifying `commononboardings` as the single source of truth for channel activation. Previous approaches using `dim_businesses` were unreliable for TH accounts.
+
+### Performance Optimizations
+- 30-minute server-side cache (ScriptCache) to avoid redundant BQ calls
+- Client-side filtering — all filter operations run in-browser on the full dataset
+- Summary cards and flag grid recalculate from filtered rows (no round-trip)
+- 60s BQ timeout, 120s frontend timeout for large lookback periods
+
+### Responsive Compact UI
+- 1600px container, 13px base font, sticky table headers
+- 6-column summary grid, auto-fill flag grid (130px min)
+- Name truncation (38 chars sub-account, 32 chars master)
+- Full modal with scrollable detail sections
+
+## Version History
+
+| Version | Key Changes |
+|---------|-------------|
+| v2.10 | Avg resubmission cards, master BID in modal, compact UI overhaul |
+| v2.9 | Active masters filter, ewallet credential mapping |
+| v2.8 | Blocker column, SLA indicators, escalation links, awaiting resubmission flag |
+| v2.7 | E-wallet settings exploration |
+| v2.6 | Sales name, card features, commononboardings migration |
+| v2.5 | Card feature CTEs, premium vs standard classification |
 
 ## What I Designed vs What AI Helped With
 
 | My Work | AI-Assisted |
 |---------|-------------|
-| Data model and schema design | HTML table rendering code |
-| BigQuery query optimization | CSS styling and responsiveness |
-| Notification logic and channel routing | Boilerplate Apps Script web app setup |
-| Looker Studio view design | Date/time formatting helpers |
+| Multi-CTE query architecture (7+ table joins) | HTML table rendering boilerplate |
+| Channel source-of-truth investigation (29 services explored) | CSS grid/flex layout |
+| Escalation indicator logic and SLA thresholds | Date formatting utilities |
+| Protected status / flag classification rules | Apps Script web app scaffold |
+| Card feature parsing and premium detection | Filter dropdown population |
+| Active master exclusion logic | Client-side sort implementation |
+| Data flow: BQ → cache → frontend → client filters | — |
+
+## Impact
+
+- **3-5 hours/day saved** across OIM, Sales, MO, Risk, Compliance teams
+- **Zero management escalations** related to onboarding visibility since deployment
+- **First-ever unified view** of KYC + channel + cards + ewallet status per account
+- **Shared with VP and wider org** — used as source of truth for pipeline discussions

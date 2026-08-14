@@ -1,28 +1,40 @@
 ---
 title: "CYBS Audit Reconciliation"
-summary: "Python desktop app that automates CyberSource payment reconciliation by matching transaction records across multiple data sources."
-date: "2024-04"
-tags: ["Python", "Pandas", "Data Reconciliation"]
+summary: "Streamlit web app that reconciles CyberSource payment transactions across three data sources — CYBS Report, Gateway Report, and Ledger — with visual match/mismatch reporting and one-click export."
+date: "2025-06"
+tags: ["Python", "Streamlit", "Pandas", "Data Reconciliation"]
 status: "internal"
 highlights:
-  problem: "Monthly payment reconciliation required manually comparing CyberSource reports against internal records — a tedious, error-prone process taking multiple days."
-  aiRole: "AI helped with Pandas DataFrame operations and file I/O patterns. Reconciliation logic, matching rules, and exception handling were designed by me."
-  outcome: "Reduced reconciliation time from 2-3 days to under 1 hour. Catches discrepancies that were previously missed in manual review."
+  problem: "Monthly payment reconciliation required manually comparing CyberSource reports against gateway and ledger records — a tedious, error-prone process taking multiple days across three separate file sources."
+  aiRole: "AI helped with Pandas DataFrame operations, Streamlit widget patterns, and file I/O boilerplate. Reconciliation logic, matching rules, status categorization, and UX flow were designed by me."
+  outcome: "Reduced reconciliation time from 2-3 days to under 1 hour. Visual status indicators and per-file breakdowns make discrepancies immediately visible. Non-technical users run it with one click."
 ---
 
 ## Overview
 
-A Python application that ingests payment data from CyberSource audit reports and internal transaction logs, then performs automated matching to identify discrepancies, missing transactions, and amount mismatches.
+A Streamlit web application that ingests three payment data sources (CYBS Report, Gateway Report, and Ledger/Settlement Report), lets users select the transaction ID column from each, then performs automated 3-way matching to identify which transactions exist in all files, which are missing from specific sources, and generates downloadable reports.
 
 ## Key Features
 
-- **Multi-source ingestion** — reads CyberSource CSVs and internal exports
-- **Fuzzy matching** — handles minor discrepancies in reference numbers and amounts
-- **Exception reporting** — generates clear reports of unmatched and mismatched transactions
+- **Three-file reconciliation** — upload CYBS, Gateway, and Ledger reports simultaneously
+- **Flexible column selection** — pick the ID column from each file independently (handles different schemas)
+- **Visual status breakdown** — ✅ Matched (All 3), ⚠️ Missing from specific source, with color-coded indicators
+- **Summary metrics** — total unique IDs, match count, mismatch count, match rate percentage
+- **Per-file presence breakdown** — shows how many IDs each source contributed
+- **Filtered views** — tabs for All, Matched Only, and Mismatched Only
+- **CSV export** — download full results or mismatched-only for follow-up
 - **One-click execution** — packaged as a .command file for non-technical users
+
+## Technical Highlights
+
+- Streamlit's wide layout for side-by-side file previews
+- Set-based matching (O(1) lookup per ID across all three sources)
+- Handles both CSV and Excel inputs transparently
+- Detailed status strings show exactly which files are missing for each transaction
 
 ## Design Decisions
 
-- Desktop app (not web) because data is sensitive and shouldn't leave the machine
-- Pandas for data manipulation (fast, reliable for tabular data)
-- Clear exception categories so auditors know exactly what needs manual review
+- Streamlit (not raw Python script) for visual feedback and non-technical accessibility
+- Desktop execution — data stays local, no server deployment needed
+- Three-way matching (not pairwise) because auditors need to see the full picture at once
+- Status categorization designed around auditor workflow: "what do I need to investigate?"
