@@ -1,29 +1,29 @@
 ---
 title: "Transaction Reconciliation Tool"
-summary: "Browser-based multi-report reconciliation app that matches bank mutations (EBC) against Settlement, CYBS, and Xendit data sources — with persistent state, batch uploads, and live BigQuery lookups."
+summary: "Browser-based multi-report reconciliation app that matches bank mutations (EBC) against Settlement, CYBS, and payment gateway data sources — with persistent state, batch uploads, and live BigQuery lookups."
 date: "2025-08"
 tags: ["React", "TypeScript", "Vite", "SheetJS", "IndexedDB", "BigQuery"]
 repo: "https://github.com/gabrielpartogi/excel-vlookup-validator"
 status: "live"
 highlights:
-  problem: "Finance team reconciled bank mutations against 3 separate data sources (Settlement, CyberSource, Xendit) by hand — uploading daily files, manually cross-referencing IDs, and losing progress when the browser closed. The process took hours per day."
+  problem: "Finance team reconciled bank mutations against 3 separate data sources (Settlement, CyberSource, payment gateway) by hand — uploading daily files, manually cross-referencing IDs, and losing progress when the browser closed. The process took hours per day."
   aiRole: "AI helped with SheetJS parsing boilerplate, React component scaffolding, and export utility structure. Reconciliation architecture, multi-report merge logic, IndexedDB persistence design, BigQuery integration, and the upload queue system were mine."
-  outcome: "Reconciliation reduced from hours to minutes. Data persists across sessions (IndexedDB). Supports batch daily file uploads with automatic append. Live BigQuery lookup eliminates manual Xendit CSV exports entirely."
+  outcome: "Reconciliation reduced from hours to minutes. Data persists across sessions (IndexedDB). Supports batch daily file uploads with automatic append. Live BigQuery lookup eliminates manual CSV exports entirely."
 ---
 
 ## Overview
 
-A client-side web application for transaction reconciliation. Upload daily bank mutation files (EBC), then compare against Settlement reports, CYBS exports, and Xendit transaction data. Each EBC row shows Found/Not Found status per report. All parsing runs locally — no data leaves the browser.
+A client-side web application for transaction reconciliation. Upload daily bank mutation files (EBC), then compare against Settlement reports, CYBS exports, and payment gateway transaction data. Each EBC row shows Found/Not Found status per report. All parsing runs locally — no data leaves the browser.
 
 Evolved from a simple two-file VLOOKUP tool into a full multi-source reconciliation system with persistent state and live database lookups.
 
 ## Key Features
 
-- **Multi-source comparison** — match EBC transactions against Settlement, CYBS Export, and Xendit Status independently
+- **Multi-source comparison** — match EBC transactions against Settlement, CYBS Export, and Gateway Status independently
 - **Persistent data (IndexedDB)** — all EBC data and comparison results survive page refreshes, tab closes, and browser restarts
 - **Batch upload queue** — upload multiple daily bank mutation files at once; rows accumulate automatically if headers match, with visual progress tracking
 - **Settlement file merging** — upload multiple settlement reports; Found rows persist across files (first match wins)
-- **Live BigQuery lookup** — one-click check of payment IDs against Xendit's production transaction table via an Apps Script web app backend
+- **Live BigQuery lookup** — one-click check of payment IDs against the production transaction table via an Apps Script web app backend
 - **Smart column auto-matching** — automatically picks the most likely ID columns based on header name patterns
 - **Export options** — download results as .xlsx, .xls, or export only "missing" rows for further processing
 - **Client-side only** — zero data transmitted over the network (except optional BQ lookup)
@@ -54,16 +54,16 @@ useEffect(() => {
 ```
 
 ### BigQuery Integration (Apps Script Backend)
-A companion Apps Script web app receives payment IDs via POST, queries BigQuery's transaction table in batches (5000 IDs per query), and returns found/not-found results:
+A companion Apps Script web app receives payment IDs via POST, queries the production transaction table in batches (5000 IDs per query), and returns found/not-found results:
 
 ```sql
 SELECT DISTINCT payment_id
-FROM `prj-xendit-de-prod-svc.transform__dev_merchant_financial_experience.transaction`
+FROM `project.dataset.transaction`
 WHERE payment_id IN (...)
 ```
 
 ### Multi-Report Merge Logic
-Settlement results merge across files (Found rows never downgrade). Xendit results merge incrementally (new uploads only update Not Found rows). CYBS is a single source-of-truth comparison.
+Settlement results merge across files (Found rows never downgrade). Gateway results merge incrementally (new uploads only update Not Found rows). CYBS is a single source-of-truth comparison.
 
 ## Architecture
 

@@ -24,7 +24,7 @@ The system handles **500+ active accounts** across multiple enterprise master ac
 - **Onboarding flags** — automated classification (Completed, In Progress, Extended Onboarding, High Friction, Bottleneck, Failed, Awaiting Resubmission, Never Submitted)
 - **Escalation indicators** — SLA-based warnings (⚠️ approaching at 5+ days, 🔴 breached at 10+ days review pending)
 - **Blocker detection** — human-readable reason why an account is stuck, derived from status + timestamp analysis
-- **Channel activation visibility** — sourced from `commononboardings` table (QR, VA, ewallet, cards per business)
+- **Channel activation visibility** — sourced from the internal channel onboarding table (QR, VA, ewallet, cards per business)
 - **Card feature details** — flow type, 3DS policy, premium features (MIT, installments, void), brands, MCC
 - **Ewallet credentials** — settlement days, auto-debit status, merchant IDs, tokenization per provider
 - **Summary cards** — pipeline funnel metrics that recalculate on filter (pass rate, avg days, resubmissions, activation rate)
@@ -36,17 +36,17 @@ The system handles **500+ active accounts** across multiple enterprise master ac
 ## Technical Highlights
 
 ### Multi-CTE BigQuery Architecture
-The backend query joins 7+ BigQuery tables through a series of CTEs:
+The backend query joins 7+ internal data warehouse tables through a series of CTEs:
 - `active_masters` — filters to actively onboarding master accounts (excludes exploratory single-sub merchants)
-- `relationships` — master↔sub linkage from `xenplatformrelationships`
+- `relationships` — master↔sub account linkage
 - `kyc_status` — KYC request data with resubmission counts and fail reasons
-- `commononboardings` — per-business channel activation (QR, VA, ewallet) with approval status
-- `merchants_cards` — card configuration JSON parsing (flow, 3DS, features, brands)
+- `channel_activations` — per-business channel activation (QR, VA, ewallet) with approval status
+- `card_config` — card configuration JSON parsing (flow, 3DS, features, brands)
 - `ewallet_credentials` — per-provider settlement config
-- `sales_attribution` — sales team and owner from attribution snapshot
+- `sales_attribution` — sales team and owner from internal CRM snapshot
 
 ### Channel Migration Discovery
-Explored 29 admin dashboard services and multiple BQ tables before identifying `commononboardings` as the single source of truth for channel activation. Previous approaches using `dim_businesses` were unreliable for TH accounts.
+Explored 29 admin dashboard services and multiple data warehouse tables before identifying the correct source of truth for channel activation. Previous approaches using pre-computed dimension tables were unreliable for certain country data.
 
 ### Performance Optimizations
 - 30-minute server-side cache (ScriptCache) to avoid redundant BQ calls
@@ -68,7 +68,7 @@ Explored 29 admin dashboard services and multiple BQ tables before identifying `
 | v2.9 | Active masters filter, ewallet credential mapping |
 | v2.8 | Blocker column, SLA indicators, escalation links, awaiting resubmission flag |
 | v2.7 | E-wallet settings exploration |
-| v2.6 | Sales name, card features, commononboardings migration |
+| v2.6 | Sales name, card features, channel data source migration |
 | v2.5 | Card feature CTEs, premium vs standard classification |
 
 ## What I Designed vs What AI Helped With
@@ -76,7 +76,7 @@ Explored 29 admin dashboard services and multiple BQ tables before identifying `
 | My Work | AI-Assisted |
 |---------|-------------|
 | Multi-CTE query architecture (7+ table joins) | HTML table rendering boilerplate |
-| Channel source-of-truth investigation (29 services explored) | CSS grid/flex layout |
+| Channel data source investigation (29 services explored) | CSS grid/flex layout |
 | Escalation indicator logic and SLA thresholds | Date formatting utilities |
 | Protected status / flag classification rules | Apps Script web app scaffold |
 | Card feature parsing and premium detection | Filter dropdown population |
