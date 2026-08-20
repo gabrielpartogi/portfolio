@@ -6,7 +6,7 @@ tags: ["Google Apps Script", "BigQuery", "HTML/CSS/JS", "SQL"]
 diagram: "diagrams/onboarding-arch.svg"
 status: "live"
 highlights:
-  problem: "Onboarding status for 500+ sub-accounts was scattered across BigQuery tables, admin dashboards, and Slack threads. Teams spent 3-5 hours/day on manual pipeline checks, and escalations happened only after merchants complained."
+  problem: "Onboarding visibility was the #1 complaint from sales and ops leadership. Teams asked 'where is merchant X stuck?' multiple times daily via Slack, with no unified answer. 500+ active accounts, 5+ teams needing status, 3-5 hours/day wasted on manual pipeline checks. I chose this because it was the highest-impact thing I could build."
   aiRole: "AI helped with HTML/CSS layout, BigQuery query syntax, and Apps Script web app boilerplate. System design, data modeling, SQL optimization, escalation logic, and the multi-CTE query architecture were mine."
   outcome: "Single dashboard used daily by OIM, Sales, MO, Risk, and Compliance across 6 countries (ID, PH, MY, TH, SG, HK). Reduced pipeline status inquiries by ~90%, eliminated missed escalations, and provided first-ever visibility into channel activation and card feature states."
 ---
@@ -36,14 +36,14 @@ The system handles **500+ active accounts** across multiple enterprise master ac
 ## Technical Highlights
 
 ### Multi-CTE BigQuery Architecture
-The backend query joins 7+ internal data warehouse tables through a series of CTEs:
+The backend query joins 7+ data warehouse tables through a series of CTEs:
 - `active_masters` — filters to actively onboarding master accounts (excludes exploratory single-sub merchants)
 - `relationships` — master↔sub account linkage
 - `kyc_status` — KYC request data with resubmission counts and fail reasons
 - `channel_activations` — per-business channel activation (QR, VA, ewallet) with approval status
 - `card_config` — card configuration JSON parsing (flow, 3DS, features, brands)
 - `ewallet_credentials` — per-provider settlement config
-- `sales_attribution` — sales team and owner from internal CRM snapshot
+- `sales_attribution` — sales team and owner from CRM snapshot
 
 ### Channel Migration Discovery
 Explored 29 admin dashboard services and multiple data warehouse tables before identifying the correct source of truth for channel activation. Previous approaches using pre-computed dimension tables were unreliable for certain country data.

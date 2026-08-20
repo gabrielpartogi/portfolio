@@ -11,8 +11,9 @@ const projects = (await getCollection('projects'))
   <section class="py-8">
     <h1 class="text-3xl font-bold text-[var(--color-text)] mb-3">Projects</h1>
     <p class="text-[var(--color-text-muted)] mb-10 max-w-2xl">
-      Automations, tools, and integrations I've built — each one solving a real problem.
-      Click into any project to see the full case study.
+      Products I've identified, designed, and shipped — each starting from a real problem
+      I discovered through data or observation. Click any project for the full case study:
+      why I chose it, what I built, and what changed.
     </p>
     <div class="grid md:grid-cols-2 gap-4">
       {projects.map((project) => (

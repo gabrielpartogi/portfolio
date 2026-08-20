@@ -6,7 +6,7 @@ tags: ["React", "TypeScript", "Vite", "SheetJS", "IndexedDB", "BigQuery"]
 repo: "https://github.com/gabrielpartogi/excel-vlookup-validator"
 status: "live"
 highlights:
-  problem: "Finance team reconciled bank mutations against 3 separate data sources (Settlement, CyberSource, payment gateway) by hand — uploading daily files, manually cross-referencing IDs, and losing progress when the browser closed. The process took hours per day."
+  problem: "The finance team's daily reconciliation was a manual, error-prone process that nobody had prioritized for automation. They spent hours cross-referencing bank mutations against 3 separate data sources, manually matching IDs, and losing progress when the browser closed. I saw the opportunity because this was deterministic work — the tool paid for its build time within the first week."
   aiRole: "AI helped with SheetJS parsing boilerplate, React component scaffolding, and export utility structure. Reconciliation architecture, multi-report merge logic, IndexedDB persistence design, BigQuery integration, and the upload queue system were mine."
   outcome: "Reconciliation reduced from hours to minutes. Data persists across sessions (IndexedDB). Supports batch daily file uploads with automatic append. Live BigQuery lookup eliminates manual CSV exports entirely."
 ---

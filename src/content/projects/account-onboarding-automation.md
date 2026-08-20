@@ -6,7 +6,7 @@ tags: ["Google Apps Script", "Slack API", "BigQuery", "Google Sheets"]
 diagram: "diagrams/account-onboarding-arch.svg"
 status: "live"
 highlights:
-  problem: "Account renewal tracking was entirely manual — team members checked spreadsheets daily, sent reminders one by one, and copy-pasted statuses from multiple data sources. This consumed ~45 minutes daily and let at-risk accounts slip through."
+  problem: "The compliance team tracked account renewals manually — checking a spreadsheet every morning, sending reminders one by one, and letting at-risk accounts slip through. The cost was clear: missed deadlines meant regulatory risk. I chose this because the problem was growing with scale (more accounts = more manual checking) and the solution was deterministic."
   aiRole: "AI accelerated implementation of Slack Block Kit payloads, BigQuery client patterns, and Apps Script trigger boilerplate. All architecture decisions, integration logic, error handling strategy, and data flow design were mine."
   outcome: "Reduced daily manual tracking from ~45 minutes to zero. Automated deadline reminders catch at-risk accounts 7 days in advance. Interactive approval bot eliminated back-and-forth messages for extension requests."
 ---
@@ -40,11 +40,11 @@ The BigQuery poller uses a "protected statuses" pattern — certain manual overr
 
 ```javascript
 const PROTECTED_STATUSES = new Set([
-  'C. Passed',
-  'D. Churn',
-  'D. Suspended',
-  'B. Manual Upload Queue',
-  'B. Pending verification'
+  'Approved',
+  'Churned',
+  'Suspended',
+  'Manual Review Queue',
+  'Pending Verification'
 ]);
 
 // Skip rows with protected statuses — human decisions take priority
