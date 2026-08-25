@@ -228,3 +228,36 @@ function logToSheet(action, user, details, requestData) {
 - **Extension requests** resolved in minutes instead of hours of back-and-forth
 - **Full audit trail** for compliance — every action logged with actor and timestamp
 - **5 independent services** that can be maintained and deployed separately
+
+
+## Bulk KYC Document Submission — Enterprise Master Accounts
+
+### The Problem
+
+Enterprise merchants with 50-100+ managed sub accounts needed identical compliance documents and stakeholder details submitted individually for each account during renewal. No bulk submission feature existed in the platform. A single merchant could generate 16+ hours of repetitive manual work for the ops team: opening each account, uploading 5 documents one by one, filling in stakeholder info with ID numbers and dates of birth, saving, and moving to the next.
+
+### What I Did
+
+- Reverse-engineered the internal admin API (undocumented) by analyzing browser network traffic
+- Mapped 5 required document types and their upload parameters through manual testing — each type uses a different upload key that had to be discovered through the Network tab
+- Built a reusable automation script: uploads files and submits KYC data per account in sequence, preserving branch-specific fields (business name, address, email) while duplicating shared corporate documents and stakeholder info from the master
+- Validated incrementally: dry run on 3 accounts → live test on 1 account → visual verification → full batch
+- Debugged payload issues iteratively — the API rejects undocumented fields silently or with cryptic errors, requiring trial and error to match the exact expected shape
+
+### Result
+
+- 95 accounts submitted in ~20 minutes vs. ~16 hours manual
+- Zero data entry errors — no mistyped ID numbers or incorrect dates of birth across 95 accounts
+- Script templated for reuse on future enterprise merchants
+
+### Reusability
+
+Built as a configurable template, not a one-off. Any enterprise master account with the same pattern (shared docs and stakeholders across managed subs) can be processed by adjusting the config: different stakeholder details, different document sets, different sub account lists. Already being used as the standard approach when other merchants with similar structures come up for renewal.
+
+### Next Step
+
+Proposed a platform feature for KYC document inheritance — master account docs auto-propagating to managed sub accounts during renewal — eliminating this class of manual work entirely for any enterprise merchant. The automation script proves the pattern exists at scale and quantifies the cost of not having it built into the platform natively.
+
+### AI's Role
+
+AI helped build the script and debug API payload structure issues (field validation, required vs rejected fields). API discovery, document-type mapping, deciding what to preserve vs overwrite per sub account, and the incremental testing strategy were my investigation.
